@@ -1,74 +1,188 @@
-# Aadu Puli Aattam (Lambs and Tigers) - 23 Node Variant
+# Aadu Puli Aattam (Lambs and Tigers) 🐯🐐
 
-This project implements the 3-Tiger / 15-Goat / 23-Node variant of the ancient strategy game Aadu Puli Aattam.
+A digital implementation of the 3-Tiger / 15-Goat / 23-Node variant of the ancient South Indian strategy game.
 
-## Architecture
+![Game Preview](docs/assets/game-preview.png)
 
-- **Backend:** Python FastAPI
-  - Implements the Game Engine, State Machine, and Move Validation.
-  - Uses a graph-theoretic approach with an adjacency list and pre-computed jump table.
-  - **Zobrist Hashing:** Implements efficient state tracking and 3-fold repetition detection (Superko Rule).
-- **Frontend:** React (Vite) + TypeScript
-  - Renders the board using SVG.
-  - Communicates with the backend via REST API.
+## 🎮 Quick Start
 
-## Documentation
+```bash
+# Clone and setup
+git clone <repo-url>
+cd 210_lamb_tiger_game
 
-For a detailed technical breakdown of the game engine, rules, and AI heuristics, please refer to the [Game Engine Specification](docs/Aadu%20Puli%20Aattam%20Game%20Engine%20Specification.md).
+# Backend
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -r backend/requirements.txt
 
-## Setup
+# Frontend
+cd frontend && npm install && cd ..
+
+# Run both servers
+uvicorn backend.main:app --reload &
+cd frontend && npm run dev
+```
+
+Open http://localhost:5173 to play!
+
+## 📚 Documentation
+
+| Document | Description |
+|----------|-------------|
+| [How to Play](docs/How-to-Play.md) | Game rules, strategy tips, and visual guide |
+| [Game Engine Specification](docs/Aadu%20Puli%20Aattam%20Game%20Engine%20Specification.md) | Deep technical architecture and AI heuristics |
+
+## 🏗️ Architecture
+
+```
+┌─────────────────┐     REST/WS      ┌─────────────────┐
+│    Frontend     │ ◄──────────────► │    Backend      │
+│  React + Vite   │                  │    FastAPI      │
+│  TypeScript     │                  │    Python       │
+└─────────────────┘                  └─────────────────┘
+        │                                    │
+        │ SVG Rendering                      │ Game Engine
+        │ Firebase Auth                      │ AI (Minimax)
+        └────────────────────────────────────┘
+```
+
+- **Backend:** Python FastAPI with Zobrist hashing, graph-based move validation
+- **Frontend:** React + TypeScript with SVG board rendering
+- **Auth:** Firebase Authentication (Google Sign-In)
+- **Database:** Firestore for player stats
+
+## ⚙️ Environment Setup
 
 ### Prerequisites
-- Python 3.8+
-- Node.js 16+
-- Docker (Optional, for containerized run)
+- Python 3.11+
+- Node.js 18+
+- Docker (optional)
+
+### Firebase Configuration
+
+1. Create a Firebase project at [console.firebase.google.com](https://console.firebase.google.com)
+
+2. **Backend:** Add your service account key:
+   ```bash
+   # Download from Firebase Console > Project Settings > Service Accounts
+   cp your-key.json backend/firebase_serviceAccountKey.json
+   ```
+
+3. **Frontend:** Create `frontend/.env`:
+   ```env
+   VITE_FIREBASE_API_KEY=your-api-key
+   VITE_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+   VITE_FIREBASE_PROJECT_ID=your-project-id
+   VITE_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
+   VITE_FIREBASE_MESSAGING_SENDER_ID=123456789
+   VITE_FIREBASE_APP_ID=1:123456789:web:abc123
+   ```
 
 ### Installation
 
-1. **Backend:**
-   ```bash
-   pip install -r backend/requirements.txt
-   ```
+```bash
+# 1. Create virtual environment
+python -m venv .venv
+source .venv/bin/activate
 
-2. **Frontend:**
-   ```bash
-   cd frontend
-   npm install
-   ```
+# 2. Install backend dependencies
+pip install -r backend/requirements.txt
 
-## Running the Game
+# 3. Install frontend dependencies
+cd frontend
+npm install
+```
 
-You can run the project using the VS Code Tasks provided.
+## 🚀 Running the Application
 
-1. **Run Backend:**
-   - Open Command Palette (`Cmd+Shift+P`) -> `Tasks: Run Task` -> `Run Backend`
-   - Or run manually: `uvicorn backend.main:app --reload`
+### Development Mode (2 servers)
 
-2. **Run Frontend:**
-   - Open Command Palette -> `Tasks: Run Task` -> `Run Frontend`
-   - Or run manually: `cd frontend && npm run dev`
+```bash
+# Terminal 1: Backend (port 8000)
+source .venv/bin/activate
+uvicorn backend.main:app --reload
 
-3. **Deploy to Azure (Docker):**
-   - Open Command Palette -> `Tasks: Run Task` -> `Deploy to Azure`
-   - This builds the Docker image and restarts the Azure Web App.
+# Terminal 2: Frontend (port 5173)
+cd frontend
+npm run dev
+```
 
-4. Open your browser to `http://localhost:5173`.
+Access at: http://localhost:5173
 
-## Game Rules (3/15/23 Variant)
+### Production Mode (Docker)
 
-- **Objective:**
-  - **Tigers:** Capture 5 Goats.
-  - **Goats:** Encircle all Tigers so they have no valid moves.
-- **Phase 1: Placement**
-  - Goats are placed one by one on empty nodes.
-  - Tigers can move during this phase.
-- **Phase 2: Movement**
-  - Once all 15 Goats are placed, they can move to adjacent empty nodes.
-  - Tigers can move to adjacent empty nodes OR jump over a Goat to capture it.
-- **Draw Conditions:**
-  - **Repetition:** If the same board state occurs 3 times (Superko Rule), the game ends in a draw.
+```bash
+# Build and run
+docker build -t aadu-puli-aattam .
+docker run -p 8000:8000 aadu-puli-aattam
+```
 
-## References
+Access at: http://localhost:8000
+
+### VS Code Tasks
+
+Use `Cmd+Shift+P` → `Tasks: Run Task`:
+- `Run Backend` - Start FastAPI server
+- `Run Frontend` - Start Vite dev server
+- `Deploy to Azure` - Build and deploy Docker image
+
+## 🧪 Testing
+
+### Backend Unit Tests
+
+```bash
+source .venv/bin/activate
+python -m pytest backend/tests/ -v
+```
+
+### Frontend E2E Tests (Playwright)
+
+```bash
+cd frontend
+
+# Install browsers (first time only)
+npx playwright install
+
+# Run tests (requires both servers running)
+npx playwright test
+
+# Run with UI
+npx playwright test --headed
+```
+
+## 📁 Project Structure
+
+```
+├── backend/
+│   ├── main.py              # FastAPI app, routes, WebSocket
+│   ├── game_engine.py       # Core game logic, move validation
+│   ├── ai_engine.py         # Minimax AI with alpha-beta pruning
+│   ├── database.py          # Firestore integration
+│   ├── models.py            # Pydantic models
+│   └── tests/               # Pytest unit tests
+├── frontend/
+│   ├── src/
+│   │   ├── components/      # React components (Board, Login, Menu)
+│   │   ├── game/            # Game types and constants
+│   │   └── firebase.ts      # Firebase config
+│   └── tests/e2e/           # Playwright tests
+├── docs/                    # Documentation
+├── Dockerfile               # Multi-stage build
+└── docker-compose.yml       # Local container orchestration
+```
+
+## 🎯 Game Rules Summary
+
+| Tigers (3) | Goats (15) |
+|------------|------------|
+| **Win:** Capture 5 goats | **Win:** Trap all tigers |
+| Move to adjacent nodes | Phase 1: Place on empty nodes |
+| Jump over goats to capture | Phase 2: Move to adjacent nodes |
+
+See [How to Play](docs/How-to-Play.md) for detailed rules and strategy.
+
+## 🔗 References
 
 - [Wikipedia: Aadu Puli Aattam](https://en.wikipedia.org/wiki/Aadu_Puli_Aattam)
 - [Wikipedia: Tiger and Goat Games](https://en.wikipedia.org/wiki/Tiger_and_goat_games)
