@@ -1,0 +1,14 @@
+{
+  "name": "lamb-tiger-game",
+  "version": "1.0.0",
+  "description": "Aadu Puli Aattam (Lamb and Tiger) - Traditional Indian Board Game",
+  "scripts": {
+    "docker:build": "docker build --platform linux/amd64 -t maswadkar/lamb-tiger:latest .",
+    "docker:push": "docker push maswadkar/lamb-tiger:latest",
+    "docker:deploy": "npm run docker:build && npm run docker:push",
+    "azure:restart": "az webapp restart --name lamb-tiger-game -g rg-lamb-tiger",
+    "deploy": "npm run docker:deploy && npm run azure:restart"
+  },
+  "keywords": ["game", "board-game", "aadu-puli-aattam", "lamb-tiger"],
+  "license": "MIT"
+}

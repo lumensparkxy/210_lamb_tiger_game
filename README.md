@@ -113,12 +113,31 @@ Access at: http://localhost:5173
 ### Production Mode (Docker)
 
 ```bash
-# Build and run
+# Build and run locally
 docker build -t aadu-puli-aattam .
 docker run -p 8000:8000 aadu-puli-aattam
 ```
 
 Access at: http://localhost:8000
+
+### Deploy to Azure
+
+**Important:** On Apple Silicon (M1/M2/M3), you must build for `linux/amd64` since Azure runs AMD64.
+
+```bash
+# Option 1: Use npm scripts (recommended)
+npm run deploy          # Build, push, and restart Azure
+
+# Or step by step:
+npm run docker:build    # Build for linux/amd64
+npm run docker:push     # Push to Docker Hub
+npm run azure:restart   # Restart Azure App Service
+
+# Option 2: Manual commands
+docker build --platform linux/amd64 -t maswadkar/lamb-tiger:latest .
+docker push maswadkar/lamb-tiger:latest
+az webapp restart --name lamb-tiger-game -g rg-lamb-tiger
+```
 
 ### VS Code Tasks
 
