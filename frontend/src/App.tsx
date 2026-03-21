@@ -7,6 +7,24 @@ import { GameState, Move } from './game/types.ts';
 import { Board } from './components/Board';
 import Menu from './components/Menu';
 
+const homeHighlights = [
+  {
+    emoji: '🐯',
+    title: 'Tiger Challenge',
+    description: 'Capture 5 goats to win. Keep escape lanes open and look for jump opportunities.'
+  },
+  {
+    emoji: '🐐',
+    title: 'Goat Strategy',
+    description: 'Flood the board early, then trap every tiger by cutting off their safe moves.'
+  },
+  {
+    emoji: '🤝',
+    title: 'Play With Friends',
+    description: 'Create a room, share the link, and turn each match into a fast strategy rematch.'
+  }
+] as const;
+
 function App() {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [selectedNode, setSelectedNode] = useState<number | null>(null);
@@ -16,6 +34,8 @@ function App() {
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [isMatchmaking, setIsMatchmaking] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const [activeHighlightIndex, setActiveHighlightIndex] = useState(0);
+  const [isHighlightPaused, setIsHighlightPaused] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
   const matchmakingWsRef = useRef<WebSocket | null>(null);
 
@@ -48,6 +68,16 @@ function App() {
       setIsCreating(true);
     }
   }, [playerId]);
+
+  useEffect(() => {
+    if (isHighlightPaused) return;
+
+    const intervalId = window.setInterval(() => {
+      setActiveHighlightIndex((currentIndex) => (currentIndex + 1) % homeHighlights.length);
+    }, 4500);
+
+    return () => window.clearInterval(intervalId);
+  }, [isHighlightPaused]);
 
   const handleSignOut = async () => {
     try {
@@ -277,6 +307,7 @@ function App() {
 
   // If not logged in, we show the Login popup over the Home screen
   const showLogin = !playerId;
+  const activeHighlight = homeHighlights[activeHighlightIndex];
 
   if (isCreating || showLogin) {
     return (
@@ -289,6 +320,33 @@ function App() {
 
         <h1>Aadu Puli Aattam</h1>
         <p>Create a new game to start playing.</p>
+
+        <section
+          className="engagement-panel"
+          aria-live="off"
+          onMouseEnter={() => setIsHighlightPaused(true)}
+          onMouseLeave={() => setIsHighlightPaused(false)}
+          onFocusCapture={() => setIsHighlightPaused(true)}
+          onBlurCapture={() => setIsHighlightPaused(false)}
+        >
+          <div className="engagement-tag">✨ Quick Tip</div>
+          <div className="engagement-title">
+            <span>{activeHighlight.emoji}</span>
+            <span>{activeHighlight.title}</span>
+          </div>
+          <p className="engagement-description">{activeHighlight.description}</p>
+          <div className="engagement-dots" aria-label="Rotating strategy tips">
+            {homeHighlights.map((highlight, index) => (
+              <button
+                key={highlight.title}
+                type="button"
+                className={`engagement-dot ${index === activeHighlightIndex ? 'active' : ''}`}
+                onClick={() => setActiveHighlightIndex(index)}
+                aria-label={`Show tip: ${highlight.title}`}
+              />
+            ))}
+          </div>
+        </section>
         
         {playerId && (
             <div style={{ width: '100%', maxWidth: '500px', marginBottom: '2rem' }}>
