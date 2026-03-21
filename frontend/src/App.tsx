@@ -35,6 +35,7 @@ function App() {
   const [isMatchmaking, setIsMatchmaking] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [activeHighlightIndex, setActiveHighlightIndex] = useState(0);
+  const [isHighlightPaused, setIsHighlightPaused] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
   const matchmakingWsRef = useRef<WebSocket | null>(null);
 
@@ -69,12 +70,14 @@ function App() {
   }, [playerId]);
 
   useEffect(() => {
+    if (isHighlightPaused) return;
+
     const intervalId = window.setInterval(() => {
       setActiveHighlightIndex((currentIndex) => (currentIndex + 1) % homeHighlights.length);
     }, 4500);
 
     return () => window.clearInterval(intervalId);
-  }, []);
+  }, [isHighlightPaused]);
 
   const handleSignOut = async () => {
     try {
@@ -318,8 +321,15 @@ function App() {
         <h1>Aadu Puli Aattam</h1>
         <p>Create a new game to start playing.</p>
 
-        <section className="engagement-panel" aria-live="polite">
-          <div className="engagement-label">✨ Quick spark</div>
+        <section
+          className="engagement-panel"
+          aria-live="off"
+          onMouseEnter={() => setIsHighlightPaused(true)}
+          onMouseLeave={() => setIsHighlightPaused(false)}
+          onFocusCapture={() => setIsHighlightPaused(true)}
+          onBlurCapture={() => setIsHighlightPaused(false)}
+        >
+          <div className="engagement-tag">✨ Quick Tip</div>
           <div className="engagement-title">
             <span>{activeHighlight.emoji}</span>
             <span>{activeHighlight.title}</span>
