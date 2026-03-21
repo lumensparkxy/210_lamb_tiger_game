@@ -135,6 +135,73 @@ h1 {
   letter-spacing: 0.5px;
 }
 
+.engagement-panel {
+  width: min(100%, 540px);
+  margin: 0.5rem 0 1.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(255, 247, 237, 0.98));
+  border: 1px solid rgba(243, 156, 18, 0.2);
+  box-shadow: 0 12px 30px rgba(211, 84, 0, 0.12);
+}
+
+.engagement-label {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(243, 156, 18, 0.12);
+  color: #b45309;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.engagement-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #1f2937;
+}
+
+.engagement-description {
+  margin: 0;
+  color: #475569;
+  font-size: 0.98rem;
+}
+
+.engagement-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.engagement-dot {
+  width: 10px;
+  height: 10px;
+  border: none;
+  border-radius: 999px;
+  padding: 0;
+  background: #cbd5e1;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.engagement-dot.active {
+  background: #f59e0b;
+  transform: scale(1.2);
+}
+
+.engagement-dot:hover {
+  background: #fbbf24;
+}
+
 .spinner {
   width: 50px;
   height: 50px;
